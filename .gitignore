@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- SOP Track F: large files stay out of Git ---
+# Model weights (downloaded from Apple; re-download with the command in COMMANDS.md)
+checkpoints/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+# Datasets (downloaded automatically by the scripts)
+data/
