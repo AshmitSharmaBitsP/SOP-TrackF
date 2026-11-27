@@ -231,3 +231,6 @@ checkpoints/
 *.safetensors
 # Datasets (downloaded automatically by the scripts)
 data/
+# Raw evidence in results/ must be committed, even though *.log is ignored above
+!results/**/*.log
+!results/*.log
