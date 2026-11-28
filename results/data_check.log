@@ -1,0 +1,31 @@
+﻿dataset   clip-benchmark/wds_flickr30k (test split)
+folder    D:\SOP proj\SOP-TrackF\data\flickr30k\test
+shards    ['0.tar', '1.tar', '2.tar', '3.tar', '4.tar']
+sha256    0.tar  cf35de1f64115f12e7828163177af1fe7c68bafbc5b0ec1854a5dfee7aa45f31
+sha256    1.tar  f81e46b29f6c71199a224e03f22e91cefc3f15e24134c8cad4e4dc0faf12fe50
+sha256    2.tar  c3882859a250fb3ab880546d533ff3d21ccec1a36b826cc3ee3dbc4c76386692
+sha256    3.tar  a7af6be2f67ec3534a65171f286c3e8783f45dfe699538f7569c76226281e716
+sha256    4.tar  d40f9a9a6e982366bdf256bbc9ca5eb1abf6cf0f53679a62af9a26f6f1b8f9f8
+images    1000
+captions  5000 (captions per image: {5: 1000})
+image sizes (5 most common, width x height): [((500, 333), 198), ((500, 375), 188), ((333, 500), 86), ((375, 500), 69), ((500, 334), 50)]
+distinct image sizes: 194
+example   0.tar/s0000000.jpg
+            - The man with pierced ears is wearing glasses and an orange hat.
+            - A man with glasses is wearing a beer can crocheted hat.
+            - A man with gauges and glasses is wearing a Blitz hat.
+            - A man in an orange hat starring at something.
+            - A man wears an orange hat and glasses.
+example   0.tar/s0000001.jpg
+            - A black and white dog is running in a grassy garden surrounded by a white fence.
+            - A Boston Terrier is running on lush green grass in front of a white fence.
+            - A black and white dog is running through the grass.
+            - A dog runs on the green grass near a wooden fence.
+            - A Boston terrier is running in the grass.
+example   0.tar/s0000002.jpg
+            - A young female student performing a downward kick to break a board held by her Karate instructor.
+            - Girl about to kick a piece of wood in half while karate instructor holds it
+            - A girl kicking a stick that a man is holding in tae kwon do class.
+            - A girl in karate uniform breaking a stick with a front kick.
+            - A girl breaking boards by using karate.
+DATA OK
