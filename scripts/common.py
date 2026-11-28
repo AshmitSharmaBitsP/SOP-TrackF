@@ -12,12 +12,16 @@ import random
 import sys
 import tarfile
 import time
+import warnings
 
 import numpy as np
 import torch
 from PIL import Image
 
 import config
+
+# Apple's code imports from an old timm path; timm warns about it on every run. Harmless.
+warnings.filterwarnings("ignore", message="Importing from timm.models.layers is deprecated")
 
 # Paper target: Vasu et al., MobileCLIP (CVPR 2024), arXiv 2311.17049 v2, Table 20,
 # MobileCLIP-S0, Flickr30k zero-shot retrieval.
@@ -43,24 +47,26 @@ def set_seed(seed):
 class Tee:
     """Send everything printed to the console into a log file as well."""
 
-    def __init__(self, path):
-        self.file = open(path, "w", encoding="utf-8")
-        self.stdout = sys.stdout
+    def __init__(self, stream, file):
+        self.stream, self.file = stream, file
 
     def write(self, text):
-        self.stdout.write(text)
+        self.stream.write(text)
         self.file.write(text)
 
     def flush(self):
-        self.stdout.flush()
+        self.stream.flush()
         self.file.flush()
 
 
 def start_run(name):
-    """Create results/<name>/, copy console output into run.log, and return the folder."""
+    """Create results/<name>/, copy console output (including warnings) into run.log,
+    and return the folder."""
     run_dir = os.path.join(config.RESULTS_DIR, name)
     os.makedirs(run_dir, exist_ok=True)
-    sys.stdout = Tee(os.path.join(run_dir, "run.log"))
+    log_file = open(os.path.join(run_dir, "run.log"), "w", encoding="utf-8")
+    sys.stdout = Tee(sys.stdout, log_file)
+    sys.stderr = Tee(sys.stderr, log_file)
     print("command:", " ".join([os.path.basename(sys.executable)] + sys.argv))
     print("started:", time.strftime("%Y-%m-%d %H:%M:%S"))
     return run_dir

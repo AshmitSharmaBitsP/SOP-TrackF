@@ -36,7 +36,10 @@ CPU_THREADS = 8                    # fixed so CPU timings are comparable between
 GPU_ALLOW_TF32 = False
 
 # --- Compression (used from step 4) -------------------------------------------------------
-QUANT_DTYPE = "int8"               # post-training dynamic quantization
+# Post-training dynamic quantization of every nn.Linear layer (PyTorch, CPU only).
+# "int8"    = weights stored as 8-bit integers (the main experiment)
+# "float16" = weights stored as 16-bit floats (the other option this method supports)
+QUANT_DTYPE = "int8"
 
 # --- Output -------------------------------------------------------------------------------
 RESULTS_DIR = "results"

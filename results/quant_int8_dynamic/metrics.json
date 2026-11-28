@@ -1,0 +1,95 @@
+{
+  "model": "mobileclip_s0",
+  "precision": "dynamic int8 (nn.Linear only)",
+  "method": "torch.ao.quantization.quantize_dynamic, per-tensor weight scales",
+  "quantized_engine": "onednn",
+  "quantized_linear_layers": 20,
+  "linear_layers_total": 20,
+  "quantized_weights_million": 14.68,
+  "quantized_share_of_parameters_percent": 27.3,
+  "quantized_weights_by_encoder_million": {
+    "image_encoder": 2.1,
+    "text_encoder": 12.58
+  },
+  "size_mb": 171.35,
+  "size_fp32_mb": 215.38,
+  "saved_file_mb": 171.36,
+  "num_images": 1000,
+  "num_captions": 5000,
+  "paper_target": {
+    "image_to_text": {
+      "R@1": 85.9,
+      "R@5": 97.1,
+      "R@10": 98.8
+    },
+    "text_to_image": {
+      "R@1": 67.7,
+      "R@5": 88.8,
+      "R@10": 93.3
+    }
+  },
+  "devices": {
+    "cpu": {
+      "retrieval": {
+        "image_to_text": {
+          "R@1": 74.7,
+          "R@5": 93.0,
+          "R@10": 96.7
+        },
+        "text_to_image": {
+          "R@1": 56.24,
+          "R@5": 81.44,
+          "R@10": 88.64
+        }
+      },
+      "eval_seconds": 62.15,
+      "latency": {
+        "image_encoder": {
+          "runs": 100,
+          "mean_ms": 55.76,
+          "std_ms": 6.023,
+          "median_ms": 54.201,
+          "min_ms": 44.911,
+          "max_ms": 73.131
+        },
+        "text_encoder": {
+          "runs": 100,
+          "mean_ms": 16.132,
+          "std_ms": 3.224,
+          "median_ms": 15.84,
+          "min_ms": 10.619,
+          "max_ms": 27.52
+        }
+      }
+    }
+  },
+  "settings": {
+    "SEED": 43,
+    "MODEL_NAME": "mobileclip_s0",
+    "CHECKPOINT": "checkpoints/mobileclip_s0.pt",
+    "DATA_DIR": "data/flickr30k/test",
+    "NUM_IMAGES": null,
+    "RECALL_AT": [
+      1,
+      5,
+      10
+    ],
+    "BATCH_SIZE": 64,
+    "WARMUP_RUNS": 10,
+    "TIMED_RUNS": 100,
+    "CPU_THREADS": 8,
+    "GPU_ALLOW_TF32": false,
+    "QUANT_DTYPE": "int8",
+    "RESULTS_DIR": "results"
+  },
+  "environment": {
+    "python": "3.14.6",
+    "os": "Windows-11-10.0.26300-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda_build": "13.0",
+    "gpu": "NVIDIA RTX 3000 Ada Generation Laptop GPU",
+    "cpu": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+    "cpu_threads_used": 8
+  },
+  "finished": "2026-11-28 21:56:46"
+}

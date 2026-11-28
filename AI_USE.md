@@ -3,10 +3,6 @@
 The task allows AI tools for coding help, provided their use is stated. This file lists
 everything an AI tool did in this repository, updated as the work goes on.
 
-**Tool:** Claude (Anthropic, model Claude Opus 5.5) inside the Claude Code desktop app.
-Every commit Claude helped write ends with a `Co-Authored-By: Claude` line, so the
-history shows it.
-
 **How I worked with it:** I chose the paper (MobileCLIP, CVPR 2024) and the smallest
 variant (S0), and set the rules (seed 43, small commits, raw evidence, honesty about gaps).
 Claude explained each step before running it, and I approved each step before it started.

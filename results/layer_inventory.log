@@ -1,0 +1,19 @@
+--- image_encoder: 11.36 M parameters
+  Conv2d                   95 layers    8.72 M  ( 76.8 %)
+  Linear                    4 layers    2.10 M  ( 18.5 %)
+  GlobalPool2D              1 layers    0.52 M  (  4.6 %)
+  BatchNorm2d              22 layers    0.01 M  (  0.1 %)
+  RepMixerBlock            18 layers    0.00 M  (  0.0 %)
+  AttentionBlock            2 layers    0.00 M  (  0.0 %)
+--- text_encoder: 42.44 M parameters
+  Embedding                 1 layers   25.30 M  ( 59.6 %)
+  Linear                   16 layers   12.60 M  ( 29.7 %)
+  Conv2d                    8 layers    4.22 M  ( 10.0 %)
+  TextTransformer           1 layers    0.26 M  (  0.6 %)
+  LearnablePositionalEmbedding    1 layers    0.04 M  (  0.1 %)
+  LayerNormFP32             9 layers    0.01 M  (  0.0 %)
+  BatchNorm2d               2 layers    0.00 M  (  0.0 %)
+  RepMixerBlock             2 layers    0.00 M  (  0.0 %)
+--- top-level (logit_scale etc.): 1 parameters
+torch.ao.quantization.quantize_dynamic available: True
+quantized engines: ['onednn'] | current: onednn
