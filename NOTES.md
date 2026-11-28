@@ -139,3 +139,21 @@ all INT8 numbers are CPU numbers, compared with the CPU FP32 baseline.
 - The whole accuracy drop comes from the text encoder. Per-channel weight scales do not fix it,
   so the weights are stored accurately enough; the likely cause is quantizing the text
   encoder's activations with a single scale (outliers). This is a hypothesis, not yet measured.
+
+## Step 5: Before/after comparison (28 Nov 2026)
+
+Full table: `results/comparison_fp32_vs_int8.md` (CPU against CPU, same 1,000 images, seed 43).
+
+**Image by image (image to text, top-1 caption):**
+- The top-1 caption changed for 515 of 1,000 images. This counts every change, including a
+  switch from one correct caption to another correct caption of the same image (each image has
+  five), so it overstates the damage.
+- What matters: 147 images went from correct to wrong and 37 from wrong to correct, a net loss
+  of 110 images. That is exactly the 11-point R@1 drop.
+- So INT8 does not just move a few borderline images: it changes the ranking for about half of
+  them, which fits a systematic distortion of the text embeddings.
+
+**Latency:** neither change passes the rough noise check (gap between means larger than the two
+standard deviations added together). Image encoder +15.6 %, text encoder -10.2 %, both within
+run-to-run noise. Honest summary: dynamic INT8 did not make either encoder measurably faster on
+this CPU.

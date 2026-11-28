@@ -138,6 +138,14 @@ Diagnose where the accuracy drop comes from (about 10 minutes on the CPU):
 Result: quantizing only the text encoder gives R@1 74.4; only the image encoder gives 85.8.
 Outputs: `results/quant_int8_dynamic/diagnosis.log` and `diagnosis.json`.
 
+## Step 5: Before/after comparison (28 Nov 2026)
+
+Compare the saved FP32 and INT8 results (CPU against CPU; no model is run):
+```powershell
+.\.venv\Scripts\python.exe scripts\compare.py
+```
+Outputs: `results/comparison_fp32_vs_int8.md` and `.json`.
+
 ## Rebuilding the environment
 
 To rebuild this environment on another machine:
