@@ -1,0 +1,3 @@
+defaults: cudnn.allow_tf32 = True | matmul precision = highest
+TF32 convs ON : max |GPU-CPU| image emb 6.05e-04   text emb 5.12e-05   (64 images, 64 captions, seed 43)
+TF32 convs OFF: max |GPU-CPU| image emb 1.35e-06   text emb 2.86e-07   (64 images, 64 captions, seed 43)

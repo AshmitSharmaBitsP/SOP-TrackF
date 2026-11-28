@@ -1,0 +1,25 @@
+command: python.exe scripts\baseline.py
+started: 2026-11-28 20:27:21
+seed: 43   cpu threads: 8
+data: 1000 images, 5000 captions
+model: mobileclip_s0, 53.8 M parameters, 215.4 MB as saved weights (checkpoint file on disk: 215.9 MB)
+inputs: images (1000, 3, 256, 256), tokens (5000, 77)
+timing inputs: image #505, caption #3261
+
+=== CUDA ===
+retrieval (took 6.5 s):
+  image_to_text  R@1  85.7 (paper 85.9, gap -0.2)   R@5  97.1 (paper 97.1, gap +0.0)   R@10  98.7 (paper 98.8, gap -0.1)
+  text_to_image  R@1  67.6 (paper 67.7, gap -0.1)   R@5  88.7 (paper 88.8, gap -0.1)   R@10  93.3 (paper 93.3, gap +0.0)
+  latency image_encoder mean    7.75 ms  std   0.93  median    7.50  (100 runs after 10 warm-up)
+  latency text_encoder  mean    3.13 ms  std   0.40  median    2.93  (100 runs after 10 warm-up)
+
+=== CPU ===
+retrieval (took 78.5 s):
+  image_to_text  R@1  85.7 (paper 85.9, gap -0.2)   R@5  97.1 (paper 97.1, gap +0.0)   R@10  98.7 (paper 98.8, gap -0.1)
+  text_to_image  R@1  67.6 (paper 67.7, gap -0.1)   R@5  88.7 (paper 88.8, gap -0.1)   R@10  93.4 (paper 93.3, gap +0.1)
+  latency image_encoder mean   46.03 ms  std   2.85  median   46.08  (100 runs after 10 warm-up)
+  latency text_encoder  mean   16.32 ms  std   1.60  median   16.45  (100 runs after 10 warm-up)
+
+largest difference between GPU and CPU embeddings: 1.90e-03
+
+wrote results\baseline\: metrics.json, latency_raw.csv, image_to_text_top1_cpu.csv, run.log

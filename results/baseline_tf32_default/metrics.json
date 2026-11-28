@@ -1,0 +1,118 @@
+{
+  "model": "mobileclip_s0",
+  "precision": "fp32",
+  "parameters_million": 53.79,
+  "size_mb": 215.38,
+  "checkpoint_file_mb": 215.93,
+  "num_images": 1000,
+  "num_captions": 5000,
+  "paper_target": {
+    "image_to_text": {
+      "R@1": 85.9,
+      "R@5": 97.1,
+      "R@10": 98.8
+    },
+    "text_to_image": {
+      "R@1": 67.7,
+      "R@5": 88.8,
+      "R@10": 93.3
+    }
+  },
+  "devices": {
+    "cuda": {
+      "retrieval": {
+        "image_to_text": {
+          "R@1": 85.7,
+          "R@5": 97.1,
+          "R@10": 98.7
+        },
+        "text_to_image": {
+          "R@1": 67.58,
+          "R@5": 88.72,
+          "R@10": 93.34
+        }
+      },
+      "eval_seconds": 6.53,
+      "latency": {
+        "image_encoder": {
+          "runs": 100,
+          "mean_ms": 7.745,
+          "std_ms": 0.927,
+          "median_ms": 7.497,
+          "min_ms": 6.739,
+          "max_ms": 12.291
+        },
+        "text_encoder": {
+          "runs": 100,
+          "mean_ms": 3.133,
+          "std_ms": 0.398,
+          "median_ms": 2.934,
+          "min_ms": 2.782,
+          "max_ms": 4.452
+        }
+      }
+    },
+    "cpu": {
+      "retrieval": {
+        "image_to_text": {
+          "R@1": 85.7,
+          "R@5": 97.1,
+          "R@10": 98.7
+        },
+        "text_to_image": {
+          "R@1": 67.56,
+          "R@5": 88.68,
+          "R@10": 93.36
+        }
+      },
+      "eval_seconds": 78.54,
+      "latency": {
+        "image_encoder": {
+          "runs": 100,
+          "mean_ms": 46.033,
+          "std_ms": 2.849,
+          "median_ms": 46.081,
+          "min_ms": 39.539,
+          "max_ms": 53.696
+        },
+        "text_encoder": {
+          "runs": 100,
+          "mean_ms": 16.323,
+          "std_ms": 1.602,
+          "median_ms": 16.452,
+          "min_ms": 12.567,
+          "max_ms": 19.686
+        }
+      }
+    }
+  },
+  "max_embedding_difference_gpu_vs_cpu": 0.0019015073776245117,
+  "settings": {
+    "SEED": 43,
+    "MODEL_NAME": "mobileclip_s0",
+    "CHECKPOINT": "checkpoints/mobileclip_s0.pt",
+    "DATA_DIR": "data/flickr30k/test",
+    "NUM_IMAGES": null,
+    "RECALL_AT": [
+      1,
+      5,
+      10
+    ],
+    "BATCH_SIZE": 64,
+    "WARMUP_RUNS": 10,
+    "TIMED_RUNS": 100,
+    "CPU_THREADS": 8,
+    "QUANT_DTYPE": "int8",
+    "RESULTS_DIR": "results"
+  },
+  "environment": {
+    "python": "3.14.6",
+    "os": "Windows-11-10.0.26300-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda_build": "13.0",
+    "gpu": "NVIDIA RTX 3000 Ada Generation Laptop GPU",
+    "cpu": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+    "cpu_threads_used": 8
+  },
+  "finished": "2026-11-28 20:29:20"
+}
