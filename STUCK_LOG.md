@@ -42,3 +42,24 @@ written separately, in my own words.
 - **Fix:** reran with `Out-File` and no preview, got all 19 lines, committed as a separate
   fix rather than rewriting history.
 - **Lesson:** never put `Select-Object -First` after a command that writes the log file.
+
+## 7. Moving the project folder: will the virtual environment still work? (28 Nov, move)
+- **Problem:** I moved the project from `D:\Users\Ashmit.Sharma\SOP-TrackF` to
+  `D:\SOP proj\SOP-TrackF`. A virtual environment remembers the folder it was created in,
+  and the `.exe` shortcuts in `.venv\Scripts` (such as `pip.exe`) contain the old path.
+- **What I did:** copied instead of moving, then tested the copy before deleting anything.
+  Running `.venv\Scripts\python.exe` directly (and `python.exe -m pip` instead of `pip.exe`)
+  works from the new folder: the setup check passed with CUDA and the same 53.8 M parameters.
+- **Rule from now on:** always call `.\.venv\Scripts\python.exe` (or `-m pip`), never `pip.exe`.
+
+## 8. The copy command was reported as "failed" with exit code 1 (28 Nov, move)
+- **Problem:** the tool running `robocopy` marked it failed because the exit code was not 0.
+- **Cause:** robocopy uses its own exit codes: 1 means "files copied successfully", and only
+  8 or higher means real errors. Its summary showed 3.919 GB copied, 0 failed.
+- **Fix:** none needed. Confirmed by comparing file counts and byte totals of both folders.
+
+## 9. The old folder could not be fully deleted (28 Nov, move)
+- **Problem:** after deleting every file, Windows refused to remove the empty folder
+  `D:\Users\Ashmit.Sharma\SOP-TrackF` ("being used by another process").
+- **Cause:** the terminal session was still working inside that folder.
+- **Fix:** left the empty folder; it can be deleted in File Explorer once nothing is using it.

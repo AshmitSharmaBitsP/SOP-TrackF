@@ -18,7 +18,7 @@ Check that PyTorch has a CUDA build for Python 3.14 (it does: 2.14.1+cu130):
 py -3.14 -m pip index versions torch --index-url https://download.pytorch.org/whl/cu130
 ```
 
-Clone the repository:
+Clone the repository (first into my user folder; moved on 28 Nov, see below):
 ```powershell
 git clone https://github.com/AshmitSharmaBitsP/SOP-TrackF.git D:\Users\Ashmit.Sharma\SOP-TrackF
 cd D:\Users\Ashmit.Sharma\SOP-TrackF
@@ -54,6 +54,31 @@ Record exact package versions (the header lines of `requirements.txt` were then 
 ```powershell
 .\.venv\Scripts\python.exe -m pip freeze
 ```
+
+## Moving the project to D:\SOP proj (28 Nov 2026)
+
+Copied the whole project (Git history, `.venv`, weights) to a new folder, checked it, then
+deleted the old copy. The path contains a space, so it is always quoted.
+```powershell
+robocopy "D:\Users\Ashmit.Sharma\SOP-TrackF" "D:\SOP proj\SOP-TrackF" /E /COPY:DAT /R:1 /W:1
+```
+Result: 3.919 GB, 43,181 files, 0 failed (robocopy exit code 1 = copied successfully).
+
+Checks run in the new folder: `git log --oneline` (same 6 commits), `git status` (clean), the same
+file count and byte total as the old folder, the same SHA256 for the weights, and the setup check:
+```powershell
+cd "D:\SOP proj\SOP-TrackF"
+.\.venv\Scripts\python.exe scripts\check_setup.py
+```
+Output matched `results/setup_check.log` (CUDA True, 53.8 M parameters, SETUP OK).
+Then the old copy was deleted:
+```powershell
+Remove-Item -LiteralPath D:\Users\Ashmit.Sharma\SOP-TrackF -Recurse -Force
+```
+
+From here on, every command is run from `D:\SOP proj\SOP-TrackF`.
+
+## Rebuilding the environment
 
 To rebuild this environment on another machine:
 ```powershell
