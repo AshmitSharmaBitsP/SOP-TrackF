@@ -91,3 +91,43 @@ written separately, in my own words.
 - **Cause:** the step 1 command divided by 1024 x 1024, which gives MiB, not MB.
   215,9xx,xxx bytes = 215.9 MB = 205.93 MiB. Same file, different unit.
 - **Fix:** corrected `COMMANDS.md`. All scripts use decimal MB (1 MB = 1,000,000 bytes).
+
+## 13. INT8 quantization dropped accuracy by 11 points (28 Nov, step 4)
+- **Problem:** after dynamic INT8 quantization of all Linear layers, image-to-text R@1 fell
+  from 85.7 to 74.7. INT8 dynamic quantization of CLIP-like models usually costs much less.
+- **What I did:** kept the result as it is, and wrote `scripts/diagnose_quant.py` to quantize
+  parts of the model separately (`results/quant_int8_dynamic/diagnosis.log`).
+- **Finding:** text encoder only: 74.4. Image encoder only: 85.8 (no loss). Each of the four
+  image-encoder Linear layers alone: 85.4 to 85.6. All layers with per-channel weight scales:
+  75.3 (barely better). So the whole drop comes from the text encoder, and better weight
+  scales do not fix it.
+- **Interpretation (not yet proven):** the problem is most likely the activations. Dynamic
+  quantization converts each layer's input to INT8 with one scale for the whole tensor; a few
+  very large values (outliers) would squash all the other values into a few integer levels.
+  Checking this needs the activation ranges inside the text encoder: a week-2 task.
+- **Not done:** quantizing the 16 text-encoder Linear layers one at a time, to find whether one
+  layer causes most of the drop. Skipped for time.
+
+## 14. The diagnostic "failed" with exit code 120 (28 Nov, step 4)
+- **Problem:** `diagnose_quant.py` printed every result, then exited with code 120 and
+  "Exception ignored while flushing sys.stdout".
+- **Cause:** my clean-up code closed the log file while `sys.stdout` still pointed at it, so
+  Python's last flush at exit failed. All results were already saved.
+- **Fix:** restore the normal console streams before closing the file. Not rerun (10 minutes,
+  and the results do not depend on the clean-up code).
+
+## 15. The INT8 run's temporary log was committed empty (28 Nov, step 4)
+- **Problem:** `results/quant_int8_dynamic/diagnosis_tmp/run.log` was committed (and pushed)
+  as an empty file.
+- **Cause:** the commit was made while the diagnostic was still running, before it had
+  written anything to its temporary log.
+- **Fix:** removed it in a later commit; the finished log is `diagnosis.log`.
+- **Lesson:** wait for a running job to finish before committing its folder.
+
+## 16. PyTorch says its quantization API is deprecated (28 Nov, step 4)
+- **Problem:** `quantize_dynamic` prints a DeprecationWarning saying `torch.ao.quantization`
+  "will be removed in 2.10" and should be replaced by the `torchao` library.
+- **What I found:** we use torch 2.14.1 and it still works, so the "2.10" date in the warning is
+  already out of date. The warning is saved in `results/quant_int8_dynamic/run.log`.
+- **Consequence:** this method may not exist in future PyTorch versions; `requirements.txt` pins
+  the versions that work. Moving to `torchao` is a possible week-2 task.

@@ -115,6 +115,29 @@ Final baseline, true FP32 on the GPU (`GPU_ALLOW_TF32 = False` in `scripts/confi
 ```
 Result: image-to-text R@1 85.7, R@5 97.1 (paper 85.9, 97.1). Outputs in `results/baseline/`.
 
+## Step 4: Dynamic INT8 quantization (28 Nov 2026)
+
+Count parameters by layer type, to see what dynamic quantization can reach (a short Python
+snippet run from Git Bash; output in `results/layer_inventory.log`). Result: nn.Linear holds
+14.7 M of 53.8 M parameters (27 %).
+
+Quantize every nn.Linear layer to INT8 and evaluate on the CPU (`QUANT_DTYPE = "int8"` in
+`scripts/config.py`). From here on `PYTHONWARNINGS` is not needed: `common.py` filters the
+timm warning and saves all other warnings into `run.log`.
+```powershell
+$env:PYTHONIOENCODING='utf-8'
+.\.venv\Scripts\python.exe scripts\quantize.py
+```
+Result: image-to-text R@1 74.7 (FP32: 85.7), size 171.4 MB (FP32: 215.4 MB).
+Outputs in `results/quant_int8_dynamic/`.
+
+Diagnose where the accuracy drop comes from (about 10 minutes on the CPU):
+```powershell
+.\.venv\Scripts\python.exe scripts\diagnose_quant.py
+```
+Result: quantizing only the text encoder gives R@1 74.4; only the image encoder gives 85.8.
+Outputs: `results/quant_int8_dynamic/diagnosis.log` and `diagnosis.json`.
+
 ## Rebuilding the environment
 
 To rebuild this environment on another machine:

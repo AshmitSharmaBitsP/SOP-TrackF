@@ -95,3 +95,47 @@ different software versions from Apple's, or the paper rounding differently.
 - The text encoder is 79% of the parameters, but the image encoder is the slower one: the image
   encoder processes a 256 x 256 image through convolutions, while the text encoder has only
   4 transformer layers over 77 tokens.
+
+## Step 4: Dynamic INT8 quantization (28 Nov 2026)
+
+**Method:** `torch.ao.quantization.quantize_dynamic` on every `nn.Linear` layer (20 layers),
+INT8 weights with one scale per tensor, activations quantized on the fly for every input.
+No retraining, no calibration data. Runs on the CPU only (PyTorch has no GPU path for it), so
+all INT8 numbers are CPU numbers, compared with the CPU FP32 baseline.
+
+**What it can reach** (`results/layer_inventory.log`):
+
+| Layer type | Parameters | Share | Quantized? |
+|---|---|---|---|
+| Token embedding (text) | 25.3 M | 47 % | No (dynamic INT8 does not support it) |
+| Conv2d (mostly image encoder) | 12.9 M | 24 % | No |
+| Linear | 14.7 M (text 12.6 M, image 2.1 M) | 27 % | Yes |
+
+**Results** (`results/quant_int8_dynamic/`, CPU, 1,000 images, seed 43):
+
+| | FP32 | INT8 dynamic | Change |
+|---|---|---|---|
+| Image to text R@1 / R@5 | 85.7 / 97.1 | 74.7 / 93.0 | -11.0 / -4.1 |
+| Text to image R@1 / R@5 | 67.6 / 88.7 | 56.2 / 81.4 | -11.4 / -7.3 |
+| Size | 215.4 MB | 171.4 MB | 20.4 % smaller (1.26x) |
+| Image encoder latency | 48.24 ± 3.03 ms | 55.76 ± 6.02 ms | slower |
+| Text encoder latency | 17.97 ± 1.22 ms | 16.13 ± 3.22 ms | about the same (within noise) |
+
+**Diagnosis of the accuracy drop** (`results/quant_int8_dynamic/diagnosis.log`):
+
+| Variant | I->T R@1 | I->T R@5 | T->I R@1 |
+|---|---|---|---|
+| FP32 (reference) | 85.7 | 97.1 | 67.6 |
+| INT8 text encoder only | 74.4 | 92.9 | 56.5 |
+| INT8 image encoder only | 85.8 | 97.0 | 67.5 |
+| INT8 one image-encoder Linear layer at a time (4 runs) | 85.4 to 85.6 | 96.9 to 97.3 | 67.5 to 67.6 |
+| INT8 all, per-channel weight scales | 75.3 | 93.3 | 56.2 |
+
+**What I take from it:**
+- The size saving is small because only 27 % of the weights are Linear; the biggest single
+  block, the token embedding table, is untouched.
+- The image encoder is unaffected by INT8, but it does not get faster either: only 2.1 M of its
+  weights are quantized, and converting activations to INT8 for every input adds work.
+- The whole accuracy drop comes from the text encoder. Per-channel weight scales do not fix it,
+  so the weights are stored accurately enough; the likely cause is quantizing the text
+  encoder's activations with a single scale (outliers). This is a hypothesis, not yet measured.
