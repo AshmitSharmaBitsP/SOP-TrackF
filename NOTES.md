@@ -157,3 +157,49 @@ Full table: `results/comparison_fp32_vs_int8.md` (CPU against CPU, same 1,000 im
 standard deviations added together). Image encoder +15.6 %, text encoder -10.2 %, both within
 run-to-run noise. Honest summary: dynamic INT8 did not make either encoder measurably faster on
 this CPU.
+
+## Step 6: Analysis (28 Nov 2026)
+
+### What changed
+- **Reproduction:** FP32 MobileCLIP-S0 on Flickr30k matches the paper within 0.2 points on all
+  six recall numbers (image to text R@1 85.7 vs 85.9, R@5 97.1 vs 97.1).
+- **Compression:** dynamic INT8 on all 20 Linear layers made the weights 20.4 % smaller
+  (215.4 -> 171.4 MB), cost 11.0 points of image-to-text R@1 (85.7 -> 74.7) and 4.1 points of
+  R@5, and gave no measurable speed-up on the CPU.
+- **Where the cost comes from:** entirely the text encoder. The image encoder can be quantized
+  this way for free (85.8), but it gains almost nothing in size (2.1 M weights) or speed.
+
+### What surprised us
+1. **TF32 is on by default for GPU convolutions,** so the first "FP32" GPU run was not pure FP32.
+   It did not change recall, but turning it off doubled GPU latency (7.8 -> 17.4 ms, image).
+2. **Only 27 % of S0 can be dynamically quantized.** The text encoder is 79 % of the parameters,
+   and over half of it is a single token-embedding table that dynamic INT8 cannot touch.
+3. **The accuracy drop was 10 to 20 times bigger than I expected,** and all of it came from the
+   small text transformer, not from the image encoder.
+4. **Per-channel weight scales did not help** (75.3 vs 74.7), which points away from the weights
+   and toward the activations.
+5. **INT8 was not faster.** Converting activations to INT8 for every input costs time, and most
+   of the computation (convolutions, embedding lookup) stays FP32 anyway.
+6. **Laptop timings are noisy:** the same FP32 CPU measurement moved about 5 % between two runs.
+
+### Main limitations
+- **Small evaluation set:** 1,000 images, so one image is 0.1 points of image-to-text R@1. The
+  0.2-point gap to the paper is 2 images and should not be over-read.
+- **One dataset:** only Flickr30k retrieval. The paper also reports ImageNet, COCO and a
+  38-dataset average; the INT8 effect could differ there.
+- **One compression method:** PyTorch dynamic INT8 on Linear layers only. Static quantization
+  (with calibration data), quantizing the embedding table, FP16 on the GPU, or quantization-aware
+  training could give very different trade-offs.
+- **The activation-outlier explanation is a hypothesis.** I did not measure the text encoder's
+  activation ranges, and I did not test the 16 text Linear layers one at a time.
+- **One machine, one runtime:** Intel Core Ultra 9 185H CPU (8 threads) and an RTX 3000 Ada
+  laptop GPU, with PyTorch. Phones (the paper's target) use different INT8 hardware and
+  runtimes such as Core ML, where INT8 could be much faster.
+- **Latency method:** batch size 1, 100 runs after 10 warm-up runs, on a laptop with other
+  programs and power management active. The noise check is a rough rule, not a statistical test.
+- **Protocol match with the paper is likely but not proven:** the paper says "DataComp
+  evaluation" but does not state the Flickr30k split or preprocessing details.
+- **Software:** Python 3.14 and torch 2.14 are newer than what Apple tested, and PyTorch has
+  deprecated the quantization API used here.
+- **No calibration data choice was needed** (dynamic quantization has none). A static method
+  would add that choice, and its result would depend on which images are used to calibrate.
