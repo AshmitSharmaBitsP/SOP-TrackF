@@ -63,3 +63,12 @@ written separately, in my own words.
   `D:\Users\Ashmit.Sharma\SOP-TrackF` ("being used by another process").
 - **Cause:** the terminal session was still working inside that folder.
 - **Fix:** left the empty folder; it can be deleted in File Explorer once nothing is using it.
+
+## 10. Data check log full of progress bars and "RemoteException" lines (28 Nov, step 2)
+- **Problem:** the first `results/data_check.log` contained download progress bars and many
+  lines reading `System.Management.Automation.RemoteException`.
+- **Cause:** Hugging Face prints progress bars on the error stream. PowerShell wraps each
+  blank line from that stream as a `RemoteException` object, which then gets written as text.
+- **Fix:** set `HF_HUB_DISABLE_PROGRESS_BARS=1` and filtered out those wrapper lines. The data
+  was already downloaded, so the rerun only re-checked it. The result (1000 images,
+  5000 captions) was the same both times.

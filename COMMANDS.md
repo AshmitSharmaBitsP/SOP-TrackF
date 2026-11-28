@@ -78,6 +78,18 @@ Remove-Item -LiteralPath D:\Users\Ashmit.Sharma\SOP-TrackF -Recurse -Force
 
 From here on, every command is run from `D:\SOP proj\SOP-TrackF`.
 
+## Step 2: Evaluation data (28 Nov 2026)
+
+Download the Flickr30k test split (`clip-benchmark/wds_flickr30k`, 1,000 images, 139 MB) into
+`data/flickr30k` and save a description of it. Progress bars are turned off so the log stays
+readable, and PowerShell's `RemoteException` wrapper lines are filtered out:
+```powershell
+$env:PYTHONIOENCODING='utf-8'
+$env:HF_HUB_DISABLE_PROGRESS_BARS='1'
+.\.venv\Scripts\python.exe scripts\prepare_data.py 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -ne 'System.Management.Automation.RemoteException' } | Out-File -Encoding utf8 results\data_check.log
+```
+Result: 1000 images, 5000 captions (5 per image), DATA OK.
+
 ## Rebuilding the environment
 
 To rebuild this environment on another machine:
