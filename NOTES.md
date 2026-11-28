@@ -49,3 +49,49 @@ need to be checked against the PDF by me before I cite them in the report.)
   saying "DataComp evaluation". The match is likely but not proven.
 - No randomness is involved in this step. Seed 43 is set in step 3, where it matters (for
   example if we evaluate on a random subset).
+
+## Step 3: FP32 baseline (28 Nov 2026)
+
+**Setup:** MobileCLIP-S0, FP32, re-parameterized for inference (Apple's loader default),
+Apple's preprocessing (resize to 256, centre crop 256, no normalization), all 1,000 test
+images and 5,000 captions, seed 43, 8 CPU threads, TF32 off on the GPU.
+Raw outputs: `results/baseline/`.
+
+**Retrieval on Flickr30k (identical on GPU and CPU):**
+
+| Direction | Metric | Mine | Paper (Table 20) | Gap |
+|---|---|---|---|---|
+| Image to text | R@1 | 85.7 | 85.9 | -0.2 |
+| Image to text | R@5 | 97.1 | 97.1 | 0.0 |
+| Image to text | R@10 | 98.7 | 98.8 | -0.1 |
+| Text to image | R@1 | 67.6 | 67.7 | -0.1 |
+| Text to image | R@5 | 88.7 | 88.8 | -0.1 |
+| Text to image | R@10 | 93.4 | 93.3 | +0.1 |
+
+The reproduction matches: every number is within 0.2 points, and for image-to-text one point
+is 10 images, so -0.2 means 2 images. Possible reasons for the small gap, none tested: a
+slightly different image decoder or resize implementation (PIL/torchvision versions),
+different software versions from Apple's, or the paper rounding differently.
+
+**Size:** 53.8 M parameters (11.4 M image, 42.4 M text). 215.4 MB as saved FP32 weights.
+
+**Latency, batch size 1, 100 timed runs after 10 warm-up runs** (`latency_raw.csv` has every run):
+
+| Device | Image encoder | Text encoder |
+|---|---|---|
+| GPU, RTX 3000 Ada laptop, FP32 (TF32 off) | 17.42 ± 3.63 ms | 7.85 ± 2.22 ms |
+| CPU, Core Ultra 9 185H, 8 threads, FP32 | 48.24 ± 3.03 ms | 17.97 ± 1.22 ms |
+
+**Things that surprised me:**
+- TF32 was on by default for GPU convolutions, so the first "FP32" run was not pure FP32 (see
+  STUCK_LOG entry 11). Turning it off did not change recall but doubled GPU latency (image
+  encoder 7.8 -> 17.4 ms). First run kept in `results/baseline_tf32_default/`.
+- The paper reports 1.5 ms (image) + 1.6 ms (text) for S0, measured on an iPhone 12 Pro Max
+  with Core ML. My numbers are much higher and not comparable: different hardware, a different
+  runtime, and batch size 1 on a laptop GPU is dominated by the fixed cost of launching each
+  layer rather than by the maths.
+- CPU latency moved by about 5% between two runs with nothing changed (46.0 -> 48.2 ms for the
+  image encoder). Differences of that size between FP32 and INT8 should not be over-read.
+- The text encoder is 79% of the parameters, but the image encoder is the slower one: the image
+  encoder processes a 256 x 256 image through convolutions, while the text encoder has only
+  4 transformer layers over 77 tokens.

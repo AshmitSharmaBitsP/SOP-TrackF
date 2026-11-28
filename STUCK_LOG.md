@@ -72,3 +72,22 @@ written separately, in my own words.
 - **Fix:** set `HF_HUB_DISABLE_PROGRESS_BARS=1` and filtered out those wrapper lines. The data
   was already downloaded, so the rerun only re-checked it. The result (1000 images,
   5000 captions) was the same both times.
+
+## 11. GPU and CPU gave slightly different embeddings for the same model (28 Nov, step 3)
+- **Problem:** in the first baseline run, the same FP32 model gave embeddings that differed by
+  up to 1.9e-3 between the GPU and the CPU. Rounding noise in FP32 should be around 1e-6.
+- **Hypothesis:** TF32. On recent NVIDIA GPUs PyTorch runs convolutions in TF32 by default
+  (`torch.backends.cudnn.allow_tf32 = True`), which keeps fewer digits than FP32.
+- **Test:** embedded 64 images and 64 captions on the CPU, then on the GPU with TF32 on and off
+  (`results/baseline/tf32_check.log`). With TF32 on, the image embeddings differed by 6.05e-04;
+  with TF32 off, by 1.35e-06. Hypothesis confirmed.
+- **Fix:** added `GPU_ALLOW_TF32 = False` to `scripts/config.py`, so the FP32 baseline really
+  is FP32 on both devices, and reran. Recall did not change (I->T R@1 85.7 both times), but GPU
+  latency roughly doubled (image encoder 7.8 ms -> 17.4 ms). The first run is kept in
+  `results/baseline_tf32_default/`.
+
+## 12. Weights size written as "205.93 MB" (28 Nov, step 3)
+- **Problem:** the baseline reported 215.9 MB for the checkpoint, but `COMMANDS.md` said 205.93 MB.
+- **Cause:** the step 1 command divided by 1024 x 1024, which gives MiB, not MB.
+  215,9xx,xxx bytes = 215.9 MB = 205.93 MiB. Same file, different unit.
+- **Fix:** corrected `COMMANDS.md`. All scripts use decimal MB (1 MB = 1,000,000 bytes).

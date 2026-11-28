@@ -42,7 +42,7 @@ New-Item -ItemType Directory -Force checkpoints
 curl.exe -fL -o checkpoints\mobileclip_s0.pt https://docs-assets.developer.apple.com/ml-research/datasets/mobileclip/mobileclip_s0.pt
 Get-FileHash checkpoints\mobileclip_s0.pt -Algorithm SHA256
 ```
-Result: 205.93 MB, SHA256 `809B408EFF74F8058843E86A1F92967097D42BA782450E85B8F4867B7F0CA0B7`.
+Result: 215.9 MB (205.93 MiB; the first version of this file wrote "205.93 MB" by mistake), SHA256 `809B408EFF74F8058843E86A1F92967097D42BA782450E85B8F4867B7F0CA0B7`.
 
 Check that the model loads and runs on the GPU, saving the output:
 ```powershell
@@ -89,6 +89,31 @@ $env:HF_HUB_DISABLE_PROGRESS_BARS='1'
 .\.venv\Scripts\python.exe scripts\prepare_data.py 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -ne 'System.Management.Automation.RemoteException' } | Out-File -Encoding utf8 results\data_check.log
 ```
 Result: 1000 images, 5000 captions (5 per image), DATA OK.
+
+## Step 3: FP32 baseline (28 Nov 2026)
+
+All settings are in `scripts/config.py` (seed 43). The script writes its own `run.log`, so the
+console output does not need to be redirected. `PYTHONWARNINGS` hides a harmless
+FutureWarning from the `timm` library inside Apple's code.
+
+First run, with PyTorch's default GPU settings (TF32 allowed for convolutions). This was run
+before `GPU_ALLOW_TF32` existed in the config; the folder was renamed afterwards:
+```powershell
+$env:PYTHONIOENCODING='utf-8'
+$env:PYTHONWARNINGS='ignore::FutureWarning'
+.\.venv\Scripts\python.exe scripts\baseline.py
+Rename-Item results\baseline baseline_tf32_default
+```
+
+Diagnostic for the GPU/CPU difference: compare embeddings of 64 images and 64 captions with
+TF32 on and off (a short Python snippet run from Git Bash; output in
+`results/baseline/tf32_check.log`). Result: 6.05e-04 with TF32 on, 1.35e-06 with it off.
+
+Final baseline, true FP32 on the GPU (`GPU_ALLOW_TF32 = False` in `scripts/config.py`):
+```powershell
+.\.venv\Scripts\python.exe scripts\baseline.py
+```
+Result: image-to-text R@1 85.7, R@5 97.1 (paper 85.9, 97.1). Outputs in `results/baseline/`.
 
 ## Rebuilding the environment
 
