@@ -131,3 +131,34 @@ written separately, in my own words.
   already out of date. The warning is saved in `results/quant_int8_dynamic/run.log`.
 - **Consequence:** this method may not exist in future PyTorch versions; `requirements.txt` pins
   the versions that work. Moving to `torchao` is a possible week-2 task.
+
+## 17. A quick rerun would have overwritten the full results (28 Nov, step 7)
+- **Problem:** setting `NUM_IMAGES = 200` for a fast live rerun would have written into
+  `results/baseline/` and `results/quant_int8_dynamic/`, replacing the committed full results.
+- **Fix:** runs on a subset now go to folders ending in `_n<NUM_IMAGES>` (`common.run_suffix()`),
+  and `compare.py` reads the matching folders. Tested: after a 200-image run, `git status`
+  showed only new folders.
+
+## 18. Rehearsal: recall went UP and latency doubled on 200 images (28 Nov, step 7)
+- **Recall higher (R@1 95.5 vs 85.7):** expected. With 200 images there are only 1,000 captions
+  to choose from instead of 5,000, so retrieval is easier. Subset recall is not comparable with
+  the paper; the scripts label it so.
+- **Latency doubled (CPU image encoder 108 ms vs 48 ms):** the number of images does not affect
+  the time to encode one image, so this is the laptop's state (temperature, power mode or
+  background programs). More evidence that laptop timings must be read with caution.
+
+## 19. Editing config.py from PowerShell added an invisible BOM (28 Nov, step 7)
+- **Problem:** for the rehearsal, `NUM_IMAGES` was changed with PowerShell's `Set-Content
+  -Encoding utf8`, which writes a byte-order mark (BOM) at the start of the file.
+- **Fix:** removed the BOM when setting the value back to `None`; `git diff` showed no changes.
+  For the live rerun, edit `config.py` in an editor instead.
+
+## 20. FP16 dynamic quantization is not supported on this laptop (28 Nov, step 7)
+- **Problem:** before offering `QUANT_DTYPE = "float16"` as a live-rerun option, I tested it
+  (200 images). `quantize.py` crashed: `RuntimeError: quantized::linear_prepack_fp16 is
+  currently not supported by ONEDNN` (`results/quant_float16_dynamic_n200/run.log`).
+- **Cause:** PyTorch picks a quantization engine per CPU; on this machine the only one is
+  `onednn`, which has no FP16 version of the dynamic Linear layer.
+- **Fix:** removed FP16 from the README's live-rerun options and documented it in `config.py`.
+  INT8 is the only bit width this method supports here.
+- **Lesson:** test every option before telling someone they can use it live.

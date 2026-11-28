@@ -146,6 +146,19 @@ Compare the saved FP32 and INT8 results (CPU against CPU; no model is run):
 ```
 Outputs: `results/comparison_fp32_vs_int8.md` and `.json`.
 
+## Step 7: Live-rerun rehearsal (28 Nov 2026)
+
+Changed one value in `scripts/config.py` (`NUM_IMAGES = None` -> `NUM_IMAGES = 200`), ran the
+whole experiment with one command, then set it back to `None`:
+```powershell
+$env:PYTHONIOENCODING='utf-8'
+.\.venv\Scripts\python.exe scripts\run_all.py
+git status --short
+```
+Took 263 s. `git status` showed only new `_n200` folders: the full results were not modified.
+Outputs: `results/baseline_n200/`, `results/quant_int8_dynamic_n200/`,
+`results/comparison_fp32_vs_int8_n200.md`.
+
 ## Rebuilding the environment
 
 To rebuild this environment on another machine:
