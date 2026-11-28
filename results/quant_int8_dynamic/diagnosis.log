@@ -1,0 +1,27 @@
+command: python.exe scripts\diagnose_quant.py
+started: 2026-11-28 21:57:34
+data: 1000 images, 5000 captions, seed 43, CPU
+image-encoder Linear layers:
+  image_encoder.model.network.7.0.token_mixer.qkv  (512 -> 1536)
+  image_encoder.model.network.7.0.token_mixer.proj  (512 -> 512)
+  image_encoder.model.network.7.1.token_mixer.qkv  (512 -> 1536)
+  image_encoder.model.network.7.1.token_mixer.proj  (512 -> 512)
+D:\SOP proj\SOP-TrackF\scripts\diagnose_quant.py:50: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
+For migrations of users: 
+1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
+2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
+3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
+see https://github.com/pytorch/ao/issues/2259 for more details
+  return quantize_dynamic(copy.deepcopy(model), {n: qconfig for n in names}, dtype=torch.qint8)
+D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\ao\nn\quantized\modules\utils.py:72: UserWarning: torch.quantize_per_tensor, torch.quantize_per_channel and other quantized tensor creation functions that produce tensors with dtype torch.quint8, torch.qint8, and torch.qint32 are deprecated and will be removed in a future PyTorch release. Please see https://github.com/pytorch/pytorch/issues/184982 for more information. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\aten\src\ATen\quantized\Quantizer.cpp:116.)
+  qweight = torch.quantize_per_tensor(
+
+variant                                                                 I->T R@1  I->T R@5  T->I R@1
+FP32 (reference)                                                            85.7      97.1      67.6
+(a) INT8 text encoder only                                                  74.4      92.9      56.5
+(b) INT8 image encoder only                                                 85.8      97.0      67.5
+(c) INT8 only image_encoder.model.network.7.0.token_mixer.qkv               85.6      96.9      67.5
+(c) INT8 only image_encoder.model.network.7.0.token_mixer.proj              85.4      97.3      67.6
+(c) INT8 only image_encoder.model.network.7.1.token_mixer.qkv               85.6      97.0      67.6
+(c) INT8 only image_encoder.model.network.7.1.token_mixer.proj              85.5      97.0      67.5
+(d) INT8 all, per-channel weights                                           75.3      93.3      56.2

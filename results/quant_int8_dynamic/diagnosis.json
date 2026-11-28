@@ -1,0 +1,50 @@
+[
+  {
+    "variant": "FP32 (reference)",
+    "i2t_R@1": 85.7,
+    "i2t_R@5": 97.1,
+    "t2i_R@1": 67.56
+  },
+  {
+    "variant": "(a) INT8 text encoder only",
+    "i2t_R@1": 74.4,
+    "i2t_R@5": 92.9,
+    "t2i_R@1": 56.52
+  },
+  {
+    "variant": "(b) INT8 image encoder only",
+    "i2t_R@1": 85.8,
+    "i2t_R@5": 97.0,
+    "t2i_R@1": 67.46
+  },
+  {
+    "variant": "(c) INT8 only image_encoder.model.network.7.0.token_mixer.qkv",
+    "i2t_R@1": 85.6,
+    "i2t_R@5": 96.9,
+    "t2i_R@1": 67.52
+  },
+  {
+    "variant": "(c) INT8 only image_encoder.model.network.7.0.token_mixer.proj",
+    "i2t_R@1": 85.4,
+    "i2t_R@5": 97.3,
+    "t2i_R@1": 67.56
+  },
+  {
+    "variant": "(c) INT8 only image_encoder.model.network.7.1.token_mixer.qkv",
+    "i2t_R@1": 85.6,
+    "i2t_R@5": 97.0,
+    "t2i_R@1": 67.62
+  },
+  {
+    "variant": "(c) INT8 only image_encoder.model.network.7.1.token_mixer.proj",
+    "i2t_R@1": 85.5,
+    "i2t_R@5": 97.0,
+    "t2i_R@1": 67.5
+  },
+  {
+    "variant": "(d) INT8 all, per-channel weights",
+    "i2t_R@1": 75.3,
+    "i2t_R@5": 93.3,
+    "t2i_R@1": 56.18
+  }
+]
