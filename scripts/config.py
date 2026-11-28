@@ -38,7 +38,9 @@ GPU_ALLOW_TF32 = False
 # --- Compression (used from step 4) -------------------------------------------------------
 # Post-training dynamic quantization of every nn.Linear layer (PyTorch, CPU only).
 # "int8"    = weights stored as 8-bit integers (the main experiment)
-# "float16" = weights stored as 16-bit floats (the other option this method supports)
+# "float16" = weights stored as 16-bit floats. Tested on 28 Nov: FAILS on this laptop, because
+#             PyTorch's only quantization engine here (onednn) has no FP16 dynamic Linear
+#             (results/quant_float16_dynamic_n200/run.log). Kept for machines that support it.
 QUANT_DTYPE = "int8"
 
 # --- Output -------------------------------------------------------------------------------

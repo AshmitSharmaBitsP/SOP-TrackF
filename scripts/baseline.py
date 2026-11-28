@@ -26,7 +26,7 @@ import config
 
 
 def main():
-    run_dir = common.start_run("baseline")
+    run_dir = common.start_run("baseline" + common.run_suffix())
     common.set_seed(config.SEED)
     torch.set_num_threads(config.CPU_THREADS)
     print(f"seed: {config.SEED}   cpu threads: {config.CPU_THREADS}   "

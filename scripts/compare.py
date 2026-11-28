@@ -31,8 +31,9 @@ def load(run):
 
 def main():
     dtype = config.QUANT_DTYPE
-    before, top_before = load("baseline")
-    after, top_after = load(f"quant_{dtype}_dynamic")
+    suffix = common.run_suffix()
+    before, top_before = load("baseline" + suffix)
+    after, top_after = load(f"quant_{dtype}_dynamic" + suffix)
     if before["num_images"] != after["num_images"] or before["settings"]["SEED"] != after["settings"]["SEED"]:
         raise SystemExit("The two runs used different images or seeds; rerun both with the same config.")
 
@@ -100,7 +101,7 @@ def main():
               "two means is larger than the two standard deviations added together. This is a rough rule, "
               "not a statistical test."]
 
-    out = os.path.join(config.RESULTS_DIR, f"comparison_fp32_vs_{dtype}")
+    out = os.path.join(config.RESULTS_DIR, f"comparison_fp32_vs_{dtype}{suffix}")
     with open(out + ".md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     common.save_json({"device": "cpu", "fp32": {"retrieval": b["retrieval"], "size_mb": before["size_mb"]},

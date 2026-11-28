@@ -31,7 +31,7 @@ DTYPES = {"int8": torch.qint8, "float16": torch.float16}
 
 
 def main():
-    name = f"quant_{config.QUANT_DTYPE}_dynamic"
+    name = f"quant_{config.QUANT_DTYPE}_dynamic" + common.run_suffix()
     run_dir = common.start_run(name)
     common.set_seed(config.SEED)
     torch.set_num_threads(config.CPU_THREADS)
@@ -81,6 +81,7 @@ def main():
     # 3. Size: measured in memory, and as a real file in checkpoints/ (ignored by Git)
     size_q = common.model_size_mb(qmodel)
     ckpt = os.path.join("checkpoints", f"{config.MODEL_NAME}_{config.QUANT_DTYPE}_dynamic.pt")
+    os.makedirs("checkpoints", exist_ok=True)
     torch.save(qmodel.state_dict(), ckpt)
     file_q = os.path.getsize(ckpt) / 1e6
     print(f"size: FP32 {size_fp32:.1f} MB -> {config.QUANT_DTYPE} {size_q:.1f} MB "

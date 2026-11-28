@@ -59,6 +59,12 @@ class Tee:
         self.file.flush()
 
 
+def run_suffix():
+    """Runs on a random subset go to their own folders (e.g. results/baseline_n200), so a quick
+    rerun can never overwrite the full 1,000-image results."""
+    return "" if config.NUM_IMAGES is None else f"_n{config.NUM_IMAGES}"
+
+
 def start_run(name):
     """Create results/<name>/, copy console output (including warnings) into run.log,
     and return the folder."""
