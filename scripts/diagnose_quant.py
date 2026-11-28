@@ -83,10 +83,14 @@ def main():
 
 if __name__ == "__main__":
     main()
-    # start_run wrote to a temporary folder; move its log next to the main results
-    sys_tmp = os.path.join(config.RESULTS_DIR, "quant_int8_dynamic", "diagnosis_tmp")
+    # start_run wrote to a temporary folder; move its log next to the main results.
+    # Restore the normal console streams BEFORE closing the log file; closing it first made
+    # Python fail at exit (code 120) when it flushed the output streams one last time.
     import sys
-    sys.stdout.file.close()
-    os.replace(os.path.join(sys_tmp, "run.log"),
+    log_file = sys.stdout.file
+    sys.stdout, sys.stderr = sys.stdout.stream, sys.stderr.stream
+    log_file.close()
+    tmp_dir = os.path.join(config.RESULTS_DIR, "quant_int8_dynamic", "diagnosis_tmp")
+    os.replace(os.path.join(tmp_dir, "run.log"),
                os.path.join(config.RESULTS_DIR, "quant_int8_dynamic", "diagnosis.log"))
-    os.rmdir(sys_tmp)
+    os.rmdir(tmp_dir)
