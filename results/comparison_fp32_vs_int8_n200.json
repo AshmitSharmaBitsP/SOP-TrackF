@@ -1,0 +1,94 @@
+{
+  "device": "cpu",
+  "fp32": {
+    "retrieval": {
+      "image_to_text": {
+        "R@1": 95.5,
+        "R@5": 100.0,
+        "R@10": 100.0
+      },
+      "text_to_image": {
+        "R@1": 81.0,
+        "R@5": 96.2,
+        "R@10": 98.5
+      }
+    },
+    "size_mb": 215.38
+  },
+  "int8": {
+    "retrieval": {
+      "image_to_text": {
+        "R@1": 87.0,
+        "R@5": 99.0,
+        "R@10": 100.0
+      },
+      "text_to_image": {
+        "R@1": 75.5,
+        "R@5": 93.8,
+        "R@10": 97.4
+      }
+    },
+    "size_mb": 171.35
+  },
+  "latency": {
+    "image_encoder": {
+      "fp32": {
+        "runs": 100,
+        "mean_ms": 108.215,
+        "std_ms": 16.287,
+        "median_ms": 103.646,
+        "min_ms": 94.512,
+        "max_ms": 211.544
+      },
+      "int8": {
+        "runs": 100,
+        "mean_ms": 107.161,
+        "std_ms": 10.234,
+        "median_ms": 104.296,
+        "min_ms": 95.67,
+        "max_ms": 162.591
+      },
+      "change_percent": -1.0,
+      "verdict": "within run-to-run noise"
+    },
+    "text_encoder": {
+      "fp32": {
+        "runs": 100,
+        "mean_ms": 38.229,
+        "std_ms": 4.224,
+        "median_ms": 37.063,
+        "min_ms": 32.818,
+        "max_ms": 64.343
+      },
+      "int8": {
+        "runs": 100,
+        "mean_ms": 29.42,
+        "std_ms": 5.387,
+        "median_ms": 27.462,
+        "min_ms": 22.058,
+        "max_ms": 53.985
+      },
+      "change_percent": -23.0,
+      "verdict": "within run-to-run noise"
+    }
+  },
+  "image_by_image": {
+    "images": 200,
+    "top1_caption_changed": 87,
+    "correct_to_wrong": 21,
+    "wrong_to_correct": 4,
+    "net_change": -17
+  },
+  "paper_target": {
+    "image_to_text": {
+      "R@1": 85.9,
+      "R@5": 97.1,
+      "R@10": 98.8
+    },
+    "text_to_image": {
+      "R@1": 67.7,
+      "R@5": 88.8,
+      "R@10": 93.3
+    }
+  }
+}

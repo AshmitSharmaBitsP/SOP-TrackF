@@ -1,0 +1,25 @@
+command: python.exe D:\SOP proj\SOP-TrackF\scripts\quantize.py
+started: 2026-11-28 22:22:49
+seed: 43   cpu threads: 8   quantized engine: onednn
+data: 200 images, 1000 captions  [random subset: NOT comparable with the paper]
+timing inputs: image #101, caption #652  (same as the baseline)
+D:\SOP proj\SOP-TrackF\scripts\quantize.py:58: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
+For migrations of users: 
+1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
+2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
+3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
+see https://github.com/pytorch/ao/issues/2259 for more details
+  qmodel = torch.ao.quantization.quantize_dynamic(
+D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\ao\nn\quantized\modules\utils.py:72: UserWarning: torch.quantize_per_tensor, torch.quantize_per_channel and other quantized tensor creation functions that produce tensors with dtype torch.quint8, torch.qint8, and torch.qint32 are deprecated and will be removed in a future PyTorch release. Please see https://github.com/pytorch/pytorch/issues/184982 for more information. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\aten\src\ATen\quantized\Quantizer.cpp:116.)
+  qweight = torch.quantize_per_tensor(
+quantized 20 of 20 Linear layers to int8 in 0.5 s: 14.68 M weights = 27.3 % of all 53.8 M parameters (image encoder 2.10 M, text encoder 12.58 M)
+size: FP32 215.4 MB -> int8 171.4 MB (20.4 % smaller, 1.26x); saved file checkpoints\mobileclip_s0_int8_dynamic.pt: 171.4 MB
+
+=== CPU ===
+retrieval (took 27.5 s):
+  image_to_text  R@1  87.0 (paper 85.9, gap +1.1)   R@5  99.0 (paper 97.1, gap +1.9)   R@10 100.0 (paper 98.8, gap +1.2)
+  text_to_image  R@1  75.5 (paper 67.7, gap +7.8)   R@5  93.8 (paper 88.8, gap +5.0)   R@10  97.4 (paper 93.3, gap +4.1)
+  latency image_encoder mean  107.16 ms  std  10.23  median  104.30  (100 runs after 10 warm-up)
+  latency text_encoder  mean   29.42 ms  std   5.39  median   27.46  (100 runs after 10 warm-up)
+
+wrote results\quant_int8_dynamic_n200\: metrics.json, quantized_layers.csv, latency_raw.csv, image_to_text_top1_cpu.csv, run.log
