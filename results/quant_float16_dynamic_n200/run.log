@@ -1,0 +1,96 @@
+command: python.exe scripts\quantize.py
+started: 2026-11-28 22:26:03
+seed: 43   cpu threads: 8   quantized engine: onednn
+data: 200 images, 1000 captions  [random subset: NOT comparable with the paper]
+timing inputs: image #101, caption #652  (same as the baseline)
+D:\SOP proj\SOP-TrackF\scripts\quantize.py:58: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
+For migrations of users: 
+1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
+2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
+3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
+see https://github.com/pytorch/ao/issues/2259 for more details
+  qmodel = torch.ao.quantization.quantize_dynamic(
+Traceback (most recent call last):
+  File "D:\SOP proj\SOP-TrackF\scripts\quantize.py", line 137, in <module>
+    main()
+    ~~~~^^
+  File "D:\SOP proj\SOP-TrackF\scripts\quantize.py", line 58, in main
+    qmodel = torch.ao.quantization.quantize_dynamic(
+        model, {torch.nn.Linear}, dtype=DTYPES[config.QUANT_DTYPE])
+  File "C:\Users\Ashmit.Sharma\AppData\Local\Python\pythoncore-3.14-64\Lib\_py_warnings.py", line 800, in wrapper
+    return arg(*args, **kwargs)
+  File "D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\ao\quantization\quantize.py", line 570, in quantize_dynamic
+    convert(model, mapping, inplace=True)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ashmit.Sharma\AppData\Local\Python\pythoncore-3.14-64\Lib\_py_warnings.py", line 800, in wrapper
+    return arg(*args, **kwargs)
+  File "D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\ao\quantization\quantize.py", line 669, in convert
+    _convert(
+    ~~~~~~~~^
+        module,
+        ^^^^^^^
+    ...<4 lines>...
+        use_precomputed_fake_quant=use_precomputed_fake_quant,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\ao\quantization\quantize.py", line 726, in _convert
+    _convert(
+    ~~~~~~~~^
+        mod,
+        ^^^^
+    ...<4 lines>...
+        use_precomputed_fake_quant=use_precomputed_fake_quant,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\ao\quantization\quantize.py", line 726, in _convert
+    _convert(
+    ~~~~~~~~^
+        mod,
+        ^^^^
+    ...<4 lines>...
+        use_precomputed_fake_quant=use_precomputed_fake_quant,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\ao\quantization\quantize.py", line 726, in _convert
+    _convert(
+    ~~~~~~~~^
+        mod,
+        ^^^^
+    ...<4 lines>...
+        use_precomputed_fake_quant=use_precomputed_fake_quant,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  [Previous line repeated 3 more times]
+  File "D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\ao\quantization\quantize.py", line 734, in _convert
+    reassign[name] = swap_module(
+                     ~~~~~~~~~~~^
+        mod, mapping, custom_module_class_mapping, use_precomputed_fake_quant
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\ao\quantization\quantize.py", line 779, in swap_module
+    new_mod = qmod.from_float(
+        mod, use_precomputed_fake_quant=use_precomputed_fake_quant
+    )
+  File "D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\ao\nn\quantized\dynamic\modules\linear.py", line 149, in from_float
+    qlinear = cls(mod.in_features, mod.out_features, dtype=dtype)
+  File "D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\ao\nn\quantized\dynamic\modules\linear.py", line 43, in __init__
+    super().__init__(in_features, out_features, bias_, dtype=dtype)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\ao\nn\quantized\modules\linear.py", line 170, in __init__
+    self._packed_params = LinearPackedParams(dtype)
+                          ~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\ao\nn\quantized\modules\linear.py", line 30, in __init__
+    self.set_weight_bias(wq, None)  # type: ignore[possibly-undefined]
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\ao\nn\quantized\modules\linear.py", line 37, in set_weight_bias
+    self._packed_params = torch.ops.quantized.linear_prepack_fp16(weight, bias)
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "D:\SOP proj\SOP-TrackF\.venv\Lib\site-packages\torch\_ops.py", line 1350, in __call__
+    return self._op(*args, **kwargs)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^
+RuntimeError: quantized::linear_prepack_fp16 is currently not supported by ONEDNN
